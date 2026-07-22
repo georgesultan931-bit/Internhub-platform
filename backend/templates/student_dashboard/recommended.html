@@ -1,0 +1,45 @@
+{% extends 'homepage/dashboard_base.html' %}
+
+{% block content %}
+<div style="max-width: 1200px; margin: 0 auto; padding: 20px;">
+    <div style="margin-bottom: 30px;">
+        <h1 style="color: #1a1a2e; font-size: 28px; margin: 0 0 5px 0;">AI Recommended Internships</h1>
+        <p style="color: #666; font-size: 16px; margin: 0;">Personalized internships based on your skills and profile</p>
+    </div>
+
+    {% if recommendations %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 20px;">
+            {% for item in recommendations %}
+            <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border-top: 4px solid #8b5cf6;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                    <div>
+                        <h3 style="margin: 0 0 5px 0; color: #1a1a2e;">{{ item.internship.title }}</h3>
+                        <p style="color: #666; margin: 0 0 3px 0;"><strong>{{ item.internship.company }}</strong></p>
+                        <p style="color: #888; font-size: 13px; margin: 0;">{{ item.internship.location }}</p>
+                    </div>
+                    <div style="background: #8b5cf6; color: white; padding: 8px 16px; border-radius: 20px; font-size: 18px; font-weight: 700;">
+                        {{ item.score }}%
+                    </div>
+                </div>
+                <p style="color: #666; font-size: 14px; margin: 12px 0; line-height: 1.6;">{{ item.internship.description|truncatewords:20 }}</p>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px;">
+                    <span style="background: #e5e7eb; padding: 3px 12px; border-radius: 12px; font-size: 12px;"> {{ item.internship.duration }}</span>
+                    <span style="background: #e5e7eb; padding: 3px 12px; border-radius: 12px; font-size: 12px;"> {{ item.internship.deadline|date:"M d, Y" }}</span>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <a href="{% url 'student_dashboard:internship_detail' item.internship.id %}" style="padding: 8px 20px; background: #8b5cf6; color: white; border-radius: 6px; text-decoration: none; font-size: 14px; display: inline-block;">View Details</a>
+                    <a href="{% url 'student_dashboard:apply' item.internship.id %}" style="padding: 8px 20px; background: #28a745; color: white; border-radius: 6px; text-decoration: none; font-size: 14px; display: inline-block;">Apply Now</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="background: white; padding: 60px; border-radius: 12px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+            <p style="font-size: 48px; margin-bottom: 15px;"></p>
+            <h3 style="color: #1a1a2e; margin-bottom: 10px;">No Recommendations Yet</h3>
+            <p style="color: #888; margin-bottom: 20px;">Complete your profile to get personalized internship recommendations.</p>
+            <a href="{% url 'student_dashboard:profile_edit' %}" style="padding: 12px 30px; background: #8b5cf6; color: white; border-radius: 8px; text-decoration: none; font-weight: 500;">Update Profile</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

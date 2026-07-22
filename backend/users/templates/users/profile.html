@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Profile - Commercial-Grade AI-Powered Internship Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f4f6fb;
+            padding: 40px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 20, 50, 0.08);
+        }
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eef2f6;
+        }
+        .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: #4f46e5;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 700;
+        }
+        .profile-info h1 {
+            font-size: 24px;
+            color: #0b1a33;
+        }
+        .profile-info .role {
+            color: #4f46e5;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        .profile-info .email {
+            color: #5b6a87;
+            font-size: 14px;
+        }
+        .btn {
+            padding: 10px 24px;
+            border-radius: 40px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 14px;
+        }
+        .btn-primary {
+            background: #1f2a44;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #0b1a33;
+        }
+        .btn-secondary {
+            background: #f1f4f9;
+            color: #1f2a44;
+        }
+        .btn-secondary:hover {
+            background: #e5e9f0;
+        }
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+        .profile-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .detail-group {
+            margin-bottom: 16px;
+        }
+        .detail-group label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .detail-group .value {
+            font-size: 15px;
+            color: #0b1a33;
+            margin-top: 4px;
+        }
+        .actions {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eef2f6;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        @media (max-width: 600px) {
+            .profile-details {
+                grid-template-columns: 1fr;
+            }
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="profile-header">
+            <div class="avatar">
+                {% if user.profile.profile_image %}
+                    <img src="{{ user.profile.profile_image.url }}" alt="{{ user.username }}" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover;">
+                {% else %}
+                    {{ user.username|first|upper }}
+                {% endif %}
+            </div>
+            <div class="profile-info">
+                <h1>{{ user.get_full_name|default:user.username }}</h1>
+                <div class="role">{{ user.profile.get_role_display }}</div>
+                <div class="email">{{ user.email }}</div>
+            </div>
+        </div>
+
+        <div class="profile-details">
+            <div class="detail-group">
+                <label>Username</label>
+                <div class="value">{{ user.username }}</div>
+            </div>
+            <div class="detail-group">
+                <label>Email</label>
+                <div class="value">{{ user.email }}</div>
+            </div>
+            <div class="detail-group">
+                <label>Phone</label>
+                <div class="value">{{ user.profile.phone|default:"Not provided" }}</div>
+            </div>
+            <div class="detail-group">
+                <label>Location</label>
+                <div class="value">{{ user.profile.location|default:"Not provided" }}</div>
+            </div>
+            <div class="detail-group">
+                <label>Bio</label>
+                <div class="value">{{ user.profile.bio|default:"No bio provided" }}</div>
+            </div>
+            <div class="detail-group">
+                <label>Skills</label>
+                <div class="value">
+                    {% if user.profile.skills %}
+                        {{ user.profile.skills|join:", " }}
+                    {% else %}
+                        No skills added
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <a href="{% url 'users:profile_edit' %}" class="btn btn-primary">Edit Profile</a>
+            <a href="{% url 'homepage:dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+            <a href="{% url 'users:logout' %}" class="btn btn-danger">Logout</a>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{% extends 'homepage/dashboard_base.html' %}
+
+{% block page_title %}Saved Internships{% endblock %}
+
+{% block content %}
+<div style="padding: 20px;">
+    <h1 style="font-size: 24px; color: #0b1a33; margin-bottom: 20px;"> Saved Internships</h1>
+
+    <div style="background: white; border-radius: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); padding: 24px;">
+        {% if saved_internships %}
+            <div style="display: grid; gap: 15px;">
+                {% for internship in saved_internships %}
+                    <div style="border: 1px solid #eef2f6; border-radius: 12px; padding: 20px;">
+                        <h3 style="color: #0b1a33; font-size: 16px;">{{ internship.title }}</h3>
+                        <p style="color: #888; font-size: 14px;">{{ internship.company_name|default:"Company" }}</p>
+                        <p style="color: #888; font-size: 14px;"><i class="fas fa-map-marker-alt" style="margin-right: 5px;"></i>{{ internship.location }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 40px; color: #888;">
+                <div style="font-size: 64px; margin-bottom: 15px;"></div>
+                <h3 style="color: #0b1a33; margin-bottom: 10px;">No Saved Internships</h3>
+                <p>Start saving internships you're interested in.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

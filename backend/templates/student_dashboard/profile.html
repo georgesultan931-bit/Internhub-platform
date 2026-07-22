@@ -1,0 +1,478 @@
+{% extends 'student_dashboard/base_student.html' %}
+
+{% block page_title %}My Profile{% endblock %}
+{% block page_subtitle %}View and manage your profile information{% endblock %}
+
+{% block student_content %}
+<div class="profile-container">
+    <!-- Profile Header -->
+    <div class="profile-header">
+        <div class="profile-avatar">
+            {% if profile.profile_image %}
+                <img src="{{ profile.profile_image.url }}" alt="{{ user.username }}" class="profile-image">
+            {% else %}
+                <div class="avatar-placeholder">
+                    {{ user.username|first|upper }}
+                </div>
+            {% endif %}
+        </div>
+        <div class="profile-header-info">
+            <h2>{{ profile_data.full_name }}</h2>
+            <p class="role-badge">{{ profile.get_role_display }}</p>
+            <p class="location">{{ profile_data.location }}</p>
+            <div class="profile-actions">
+                <a href="{% url 'student_dashboard:profile_edit' %}" class="btn-edit">Edit Profile</a>
+                <a href="#" class="btn-download">Download Resume</a>
+            </div>
+        </div>
+        <div class="profile-completion">
+            <h4>Profile Completion</h4>
+            <div class="completion-bar">
+                <div class="completion-fill" style="width: 75%;"></div>
+            </div>
+            <span class="completion-text">75% Complete</span>
+        </div>
+    </div>
+
+    <!-- Profile Grid -->
+    <div class="profile-grid">
+        <!-- Personal Information -->
+        <div class="profile-section">
+            <h3>Personal Information</h3>
+            <div class="info-item">
+                <span class="label">Full Name</span>
+                <span class="value">{{ profile_data.full_name }}</span>
+            </div>
+            <div class="info-item">
+                <span class="label">Email</span>
+                <span class="value">{{ profile_data.email }}</span>
+            </div>
+            <div class="info-item">
+                <span class="label">Phone</span>
+                <span class="value">{{ profile_data.phone }}</span>
+            </div>
+            <div class="info-item">
+                <span class="label">Location</span>
+                <span class="value">{{ profile_data.location }}</span>
+            </div>
+            <div class="info-item full-width">
+                <span class="label">Bio</span>
+                <span class="value">{{ profile_data.bio }}</span>
+            </div>
+        </div>
+
+        <!-- Skills -->
+        <div class="profile-section">
+            <h3>Skills</h3>
+            <div class="skills-container">
+                {% for skill in profile_data.skills %}
+                    {% if skill and skill != 'No skills added' %}
+                        <span class="skill-tag">{{ skill }}</span>
+                    {% endif %}
+                {% empty %}
+                    <p class="no-data">No skills added yet</p>
+                {% endfor %}
+            </div>
+            
+            <h3 style="margin-top: 20px;">Career Preferences</h3>
+            <div class="skills-container">
+                {% for pref in profile_data.career_preferences %}
+                    <span class="interest-tag">{{ pref }}</span>
+                {% empty %}
+                    <p class="no-data">No career preferences set</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Education -->
+        <div class="profile-section full-width">
+            <h3>Education</h3>
+            {% for edu in profile_data.education %}
+            <div class="edu-item">
+                <div class="edu-header">
+                    <h4>{{ edu.institution }}</h4>
+                    <span class="edu-year">{{ edu.year }}</span>
+                </div>
+                <p class="edu-degree">{{ edu.degree }}</p>
+            </div>
+            {% empty %}
+            <p class="no-data">No education information added</p>
+            {% endfor %}
+        </div>
+
+        <!-- Documents -->
+        <div class="profile-section full-width">
+            <h3>Documents</h3>
+            <div class="documents-list">
+                {% if profile.resume %}
+                <div class="doc-item">
+                    <div class="doc-icon"></div>
+                    <div class="doc-info">
+                        <span class="doc-name">Resume / CV</span>
+                        <span class="doc-meta">{{ profile.resume.name }}</span>
+                    </div>
+                    <div class="doc-actions">
+                        <a href="{{ profile.resume.url }}" target="_blank" class="btn-download-doc">View</a>
+                    </div>
+                </div>
+                {% endif %}
+                {% if profile.academic_transcript %}
+                <div class="doc-item">
+                    <div class="doc-icon"></div>
+                    <div class="doc-info">
+                        <span class="doc-name">Academic Transcript</span>
+                        <span class="doc-meta">{{ profile.academic_transcript.name }}</span>
+                    </div>
+                    <div class="doc-actions">
+                        <a href="{{ profile.academic_transcript.url }}" target="_blank" class="btn-download-doc">View</a>
+                    </div>
+                </div>
+                {% endif %}
+                {% if profile.id_document %}
+                <div class="doc-item">
+                    <div class="doc-icon">🪪</div>
+                    <div class="doc-info">
+                        <span class="doc-name">National ID / Passport</span>
+                        <span class="doc-meta">{{ profile.id_document.name }}</span>
+                    </div>
+                    <div class="doc-actions">
+                        <a href="{{ profile.id_document.url }}" target="_blank" class="btn-download-doc">View</a>
+                    </div>
+                </div>
+                {% endif %}
+                {% if not profile.resume and not profile.academic_transcript and not profile.id_document %}
+                <p class="no-data">No documents uploaded</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .profile-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .profile-header {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        display: flex;
+        align-items: center;
+        gap: 30px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+    }
+
+    .profile-avatar {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        overflow: hidden;
+        flex-shrink: 0;
+        background: linear-gradient(135deg, #13161a, #00d4ff);
+    }
+
+    .profile-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .avatar-placeholder {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 48px;
+        font-weight: 700;
+        color: white;
+        background: linear-gradient(135deg, #1a1d20, #00d4ff);
+    }
+
+    .profile-header-info {
+        flex: 1;
+    }
+
+    .profile-header-info h2 {
+        margin: 0 0 5px 0;
+        color: #1a1a2e;
+        font-size: 28px;
+    }
+
+    .profile-header-info .role-badge {
+        display: inline-block;
+        padding: 3px 15px;
+        background: #2a373a;
+        color: #1a1a2e;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 500;
+        margin-bottom: 8px;
+    }
+
+    .profile-header-info .location {
+        color: #666;
+        margin: 0 0 15px 0;
+    }
+
+    .profile-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .btn-edit {
+        padding: 10px 25px;
+        background: #1d2125;
+        color: white;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 14px;
+        transition: background 0.3s;
+    }
+
+    .btn-edit:hover {
+        background: #272d33;
+    }
+
+    .btn-download {
+        padding: 10px 25px;
+        background: #28a745;
+        color: white;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 14px;
+        transition: background 0.3s;
+    }
+
+    .btn-download:hover {
+        background: #218838;
+    }
+
+    .profile-completion {
+        text-align: center;
+        min-width: 150px;
+    }
+
+    .profile-completion h4 {
+        margin: 0 0 10px 0;
+        color: #1a1a2e;
+        font-size: 14px;
+    }
+
+    .completion-bar {
+        height: 10px;
+        background: #f0f2f5;
+        border-radius: 5px;
+        overflow: hidden;
+    }
+
+    .completion-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #28a745, #212427);
+        border-radius: 5px;
+        transition: width 1s ease;
+    }
+
+    .completion-text {
+        display: block;
+        margin-top: 5px;
+        font-size: 13px;
+        color: #666;
+    }
+
+    .profile-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .profile-section {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .profile-section.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .profile-section h3 {
+        margin: 0 0 15px 0;
+        color: #1a1a2e;
+        font-size: 18px;
+        border-bottom: 2px solid #f0f2f5;
+        padding-bottom: 10px;
+    }
+
+    .info-item {
+        display: flex;
+        padding: 8px 0;
+        border-bottom: 1px solid #f8f9fa;
+    }
+
+    .info-item .label {
+        width: 100px;
+        font-weight: 600;
+        color: #666;
+        font-size: 14px;
+    }
+
+    .info-item .value {
+        flex: 1;
+        color: #333;
+        font-size: 14px;
+    }
+
+    .info-item.full-width {
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .skills-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .skill-tag {
+        padding: 5px 15px;
+        background: #e3f2fd;
+        color: #282e35;
+        border-radius: 20px;
+        font-size: 13px;
+    }
+
+    .interest-tag {
+        padding: 5px 15px;
+        background: #f3e5f5;
+        color: #2f2431;
+        border-radius: 20px;
+        font-size: 13px;
+    }
+
+    .edu-item {
+        padding: 10px 0;
+        border-bottom: 1px solid #f8f9fa;
+    }
+
+    .edu-item:last-child {
+        border-bottom: none;
+    }
+
+    .edu-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .edu-header h4 {
+        margin: 0;
+        color: #1a1a2e;
+    }
+
+    .edu-year {
+        color: #888;
+        font-size: 13px;
+    }
+
+    .edu-degree {
+        color: #666;
+        margin: 5px 0 0 0;
+    }
+
+    .documents-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .doc-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 15px;
+        background: #f8f9fa;
+        border-radius: 8px;
+    }
+
+    .doc-icon {
+        font-size: 24px;
+    }
+
+    .doc-info {
+        flex: 1;
+    }
+
+    .doc-name {
+        display: block;
+        font-weight: 500;
+        color: #333;
+        font-size: 14px;
+    }
+
+    .doc-meta {
+        font-size: 12px;
+        color: #888;
+    }
+
+    .doc-actions {
+        display: flex;
+        gap: 5px;
+    }
+
+    .btn-download-doc {
+        padding: 5px 15px;
+        background: #2c3136;
+        color: white;
+        border-radius: 4px;
+        text-decoration: none;
+        font-size: 13px;
+        transition: background 0.3s;
+    }
+
+    .btn-download-doc:hover {
+        background: #3a4147;
+    }
+
+    .no-data {
+        color: #888;
+        font-size: 14px;
+        padding: 10px 0;
+    }
+
+    @media (max-width: 1024px) {
+        .profile-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .profile-header {
+            flex-direction: column;
+            text-align: center;
+        }
+        .profile-actions {
+            justify-content: center;
+        }
+        .profile-completion {
+            width: 100%;
+        }
+        .info-item {
+            flex-direction: column;
+            gap: 3px;
+        }
+        .info-item .label {
+            width: 100%;
+        }
+        .doc-item {
+            flex-wrap: wrap;
+        }
+    }
+</style>
+{% endblock %}

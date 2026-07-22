@@ -1,0 +1,187 @@
+{% extends 'student_dashboard/base_student.html' %}
+
+{% block page_title %}Saved Internships{% endblock %}
+{% block page_subtitle %}Internships you have saved for later{% endblock %}
+
+{% block student_content %}
+<div class="saved-container">
+    <div class="saved-header">
+        <h2>Your Saved Internships</h2>
+        <p>Internships you have bookmarked for later review.</p>
+    </div>
+
+    <div class="saved-list">
+        {% if saved_internships %}
+            {% for internship in saved_internships %}
+            <div class="saved-card">
+                <div class="saved-info">
+                    <h3>{{ internship.title }}</h3>
+                    <p class="company">{{ internship.company }}</p>
+                    <p class="location">{{ internship.location }}</p>
+                </div>
+                <div class="saved-actions">
+                    <a href="{% url 'student_dashboard:internship_detail' internship.id %}" class="btn-view">View Details</a>
+                    <a href="{% url 'student_dashboard:apply' internship.id %}" class="btn-apply">Apply Now</a>
+                    <a href="#" class="btn-remove">Remove</a>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <p>You haven't saved any internships yet.</p>
+                <a href="{% url 'student_dashboard:internships' %}" class="btn-browse">Browse Internships</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .saved-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .saved-header {
+        margin-bottom: 25px;
+    }
+
+    .saved-header h2 {
+        color: #1a1a2e;
+        margin: 0 0 5px 0;
+    }
+
+    .saved-header p {
+        color: #666;
+        margin: 0;
+    }
+
+    .saved-list {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .saved-card {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: transform 0.3s;
+    }
+
+    .saved-card:hover {
+        transform: translateX(5px);
+    }
+
+    .saved-info h3 {
+        margin: 0 0 5px 0;
+        color: #1a1a2e;
+        font-size: 18px;
+    }
+
+    .saved-info .company {
+        color: #666;
+        margin: 0 0 3px 0;
+    }
+
+    .saved-info .location {
+        color: #888;
+        font-size: 14px;
+        margin: 0;
+    }
+
+    .saved-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn-view {
+        padding: 8px 20px;
+        background: #17a2b8;
+        color: white;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 13px;
+        transition: background 0.3s;
+    }
+
+    .btn-view:hover {
+        background: #138496;
+    }
+
+    .btn-apply {
+        padding: 8px 20px;
+        background: #007bff;
+        color: white;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 13px;
+        transition: background 0.3s;
+    }
+
+    .btn-apply:hover {
+        background: #0056b3;
+    }
+
+    .btn-remove {
+        padding: 8px 20px;
+        background: #dc3545;
+        color: white;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 13px;
+        transition: background 0.3s;
+    }
+
+    .btn-remove:hover {
+        background: #c82333;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 10px;
+    }
+
+    .empty-state p {
+        color: #888;
+        font-size: 16px;
+        margin-bottom: 15px;
+    }
+
+    .btn-browse {
+        display: inline-block;
+        padding: 10px 25px;
+        background: #007bff;
+        color: white;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 14px;
+        transition: background 0.3s;
+    }
+
+    .btn-browse:hover {
+        background: #0056b3;
+    }
+
+    @media (max-width: 768px) {
+        .saved-card {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+        .saved-actions {
+            flex-wrap: wrap;
+            width: 100%;
+        }
+        .btn-view, .btn-apply, .btn-remove {
+            flex: 1;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}

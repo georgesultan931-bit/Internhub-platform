@@ -1,0 +1,149 @@
+{% extends "admin_dashboard/base.html" %}
+
+{% block page_title %}User Management{% endblock %}
+
+{% block content %}
+<div style="padding: 20px;">
+    <h1 style="font-size: 24px; color: #0b1a33; margin-bottom: 5px;">👥 User Management</h1>
+    <p style="color: #888; margin-bottom: 20px;">Manage all users, approve pending registrations, and control access.</p>
+
+    <!-- Pending Approvals Section -->
+    {% if pending_users %}
+        <div style="background: #fef2f2; border: 1px solid #fecaca; padding: 20px; border-radius: 12px; margin-bottom: 25px;">
+            <h2 style="font-size: 18px; color: #dc2626; margin-bottom: 15px;">
+                ⏳ Pending Approvals ({{ pending_count }})
+            </h2>
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background: #fef2f2; text-align: left;">
+                            <th style="padding: 10px; font-weight: 600; color: #1f2a44;">Username</th>
+                            <th style="padding: 10px; font-weight: 600; color: #1f2a44;">Email</th>
+                            <th style="padding: 10px; font-weight: 600; color: #1f2a44;">Role</th>
+                            <th style="padding: 10px; font-weight: 600; color: #1f2a44;">Registered</th>
+                            <th style="padding: 10px; font-weight: 600; color: #1f2a44;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in pending_users %}
+                            <tr style="border-bottom: 1px solid #fee2e2;">
+                                <td style="padding: 10px;"><strong>{{ user.username }}</strong></td>
+                                <td style="padding: 10px;">{{ user.email }}</td>
+                                <td style="padding: 10px;">
+                                    <span style="background: #fef2f2; color: #dc2626; padding: 2px 10px; border-radius: 12px; font-size: 12px; border: 1px solid #fecaca;">
+                                        {{ user.profile.get_role_display }}
+                                    </span>
+                                </td>
+                                <td style="padding: 10px;">{{ user.date_joined|date:"Y-m-d H:i" }}</td>
+                                <td style="padding: 10px; white-space: nowrap;">
+                                    <a href="{% url 'admin_dashboard:approve_user' user.id %}" 
+                                       style="background: #22c55e; color: white; padding: 6px 16px; border-radius: 20px; text-decoration: none; font-size: 13px; margin-right: 6px; display: inline-block;">
+                                        ✅ Approve
+                                    </a>
+                                    <a href="{% url 'admin_dashboard:reject_user' user.id %}" 
+                                       style="background: #ef4444; color: white; padding: 6px 16px; border-radius: 20px; text-decoration: none; font-size: 13px; display: inline-block;"
+                                       onclick="return confirm('Are you sure you want to reject {{ user.username }}? This will delete their account.')">
+                                        ❌ Reject
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% else %}
+        <div style="background: #ecfdf3; border: 1px solid #a7f3d0; padding: 20px; border-radius: 12px; margin-bottom: 25px;">
+            <p style="color: #0b9f6c; font-weight: 500;">🎉 No pending approvals! All users are approved.</p>
+        </div>
+    {% endif %}
+
+    <!-- All Users Section -->
+    <div style="background: white; padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); overflow-x: auto;">
+        <h2 style="font-size: 18px; color: #0b1a33; margin-bottom: 15px;">📋 All Users</h2>
+        
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: #f7f9fc; text-align: left;">
+                    <th style="padding: 12px; font-weight: 600; color: #1f2a44;">Username</th>
+                    <th style="padding: 12px; font-weight: 600; color: #1f2a44;">Email</th>
+                    <th style="padding: 12px; font-weight: 600; color: #1f2a44;">Role</th>
+                    <th style="padding: 12px; font-weight: 600; color: #1f2a44;">Status</th>
+                    <th style="padding: 12px; font-weight: 600; color: #1f2a44;">Approved</th>
+                    <th style="padding: 12px; font-weight: 600; color: #1f2a44;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                    <tr style="border-bottom: 1px solid #eef2f6;">
+                        <td style="padding: 12px;">
+                            <strong>{{ user.username }}</strong>
+                            {% if user.is_superuser %}
+                                <span style="background: #fef3c7; color: #d97706; padding: 1px 8px; border-radius: 10px; font-size: 10px; margin-left: 5px;">Admin</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 12px;">{{ user.email }}</td>
+                        <td style="padding: 12px;">
+                            {% if user.profile %}
+                                <span style="background: #eef2ff; color: #4f46e5; padding: 2px 10px; border-radius: 12px; font-size: 12px;">
+                                    {{ user.profile.get_role_display }}
+                                </span>
+                            {% else %}
+                                <span style="color: #888;">No role</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 12px;">
+                            {% if user.is_active %}
+                                <span style="color: #22c55e;">✅ Active</span>
+                            {% else %}
+                                <span style="color: #ef4444;">❌ Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 12px;">
+                            {% if user.profile and user.profile.is_approved %}
+                                <span style="color: #22c55e;">✅ Approved</span>
+                            {% elif user.profile %}
+                                <span style="color: #f59e0b;">⏳ Pending</span>
+                            {% else %}
+                                <span style="color: #888;">—</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 12px; white-space: nowrap;">
+                            {% if not user.is_superuser %}
+                                {% if user.profile and not user.profile.is_approved and user.profile.role not in 'student,admin' %}
+                                    <a href="{% url 'admin_dashboard:approve_user' user.id %}" 
+                                       style="background: #22c55e; color: white; padding: 4px 12px; border-radius: 20px; text-decoration: none; font-size: 12px; margin-right: 4px; display: inline-block;">
+                                        ✅ Approve
+                                    </a>
+                                    <a href="{% url 'admin_dashboard:reject_user' user.id %}" 
+                                       style="background: #ef4444; color: white; padding: 4px 12px; border-radius: 20px; text-decoration: none; font-size: 12px; margin-right: 4px; display: inline-block;"
+                                       onclick="return confirm('Reject {{ user.username }}?')">
+                                        ❌ Reject
+                                    </a>
+                                {% endif %}
+                                
+                                <a href="{% url 'admin_dashboard:toggle_user_status' user.id %}" 
+                                   style="background: #f59e0b; color: white; padding: 4px 12px; border-radius: 20px; text-decoration: none; font-size: 12px; margin-right: 4px; display: inline-block;">
+                                    {% if user.is_active %}🔒 Deactivate{% else %}🔓 Activate{% endif %}
+                                </a>
+                                
+                                <a href="{% url 'admin_dashboard:delete_user' user.id %}" 
+                                   style="background: #ef4444; color: white; padding: 4px 12px; border-radius: 20px; text-decoration: none; font-size: 12px; display: inline-block;"
+                                   onclick="return confirm('Are you sure you want to delete {{ user.username }}?')">
+                                    🗑️ Delete
+                                </a>
+                            {% else %}
+                                <span style="color: #888; font-size: 12px;">Superuser</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" style="padding: 30px; text-align: center; color: #888;">No users found.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
